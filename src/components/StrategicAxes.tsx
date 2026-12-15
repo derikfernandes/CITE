@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, Brain, Activity } from 'lucide-react';
+import { Zap, Brain, Activity, ChevronDown, Radio, Cpu, Users, X } from 'lucide-react';
 import { AxisDetail } from './AxisDetail';
 
 interface StrategicAxesProps {
@@ -9,14 +9,80 @@ interface StrategicAxesProps {
   onSelectAxis: (id: string | null) => void;
 }
 
+const entendePassos = ['Integração', 'Indicadores', 'Níveis'];
+const executaItens = ['Alerta', 'Protocolo de ação', 'Transparência e comunicação'];
+const metodologiaNiveisUrl = 'https://i.ibb.co/sJRnWdsh/8ee0195e-9a69-451f-975c-baf02f09fa3e.png';
+
+const escutaItens = [
+  {
+    id: 'sensores',
+    label: 'Sensores',
+    icon: Radio,
+    stats: [
+      { value: '1691', label: 'câmeras' },
+      { value: '42', label: 'estações meteorológicas' },
+      { value: '199', label: 'Semáforos inteligentes' },
+      { value: '142', label: 'radares de velocidade' },
+    ],
+  },
+  {
+    id: 'sistemas',
+    label: 'Sistemas',
+    icon: Cpu,
+    stats: [
+      { value: '187', label: 'sistemas' },
+    ],
+  },
+  {
+    id: 'pessoas',
+    label: 'Pessoas',
+    icon: Users,
+    stats: [
+      { value: '1,4 milhão', label: 'de ligações/ano' },
+    ],
+  },
+];
+
 export const StrategicAxes = ({ onSelect, selectedAxisId, onSelectAxis }: StrategicAxesProps) => {
+  const [escutaOpen, setEscutaOpen] = useState(false);
+  const [entendeOpen, setEntendeOpen] = useState(false);
+  const [executaOpen, setExecutaOpen] = useState(false);
+  const [metodologiaAberta, setMetodologiaAberta] = useState(false);
+  const [videoAberto, setVideoAberto] = useState(false);
+  const [openEscutaItem, setOpenEscutaItem] = useState<string | null>(null);
+  const escutaSelecionado = escutaItens.find((item) => item.id === openEscutaItem);
+  const IconeEscuta = escutaSelecionado?.icon;
+
+  useEffect(() => {
+    if (!escutaOpen) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('escuta-itens')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [escutaOpen]);
+
+  useEffect(() => {
+    if (!entendeOpen) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('entende-passos')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [entendeOpen]);
+
+  useEffect(() => {
+    if (!executaOpen) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('executa-itens')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [executaOpen]);
 
   const axes = [
     {
       id: 'escuta',
       title: 'CAPTAR',
       subtitle: 'Cidade que escuta',
-      desc: 'Infraestrutura de coleta inteligente',
+      desc: 'Como escutamos, vemos e sentimos nossa cidade',
       icon: <Activity size={24} />,
       content: {
         done: {
@@ -107,7 +173,7 @@ export const StrategicAxes = ({ onSelect, selectedAxisId, onSelectAxis }: Strate
       id: 'entende',
       title: 'ENTENDER',
       subtitle: 'Cidade que entende',
-      desc: 'Processamento de informações críticas',
+      desc: 'Como entendemos tudo que escutamos',
       icon: <Brain size={24} />,
       content: {
         done: {
@@ -177,7 +243,7 @@ export const StrategicAxes = ({ onSelect, selectedAxisId, onSelectAxis }: Strate
       id: 'executa',
       title: 'AGIR',
       subtitle: 'Cidade que executa',
-      desc: 'Modernização da gestão municipal buscando processos inteligentes',
+      desc: 'Como executamos os problemas que entendemos que estão acontecendo',
       icon: <Zap size={24} />,
       content: {
         done: {
@@ -278,19 +344,19 @@ export const StrategicAxes = ({ onSelect, selectedAxisId, onSelectAxis }: Strate
   const selectedAxis = axes.find(a => a.id === selectedAxisId);
 
   return (
-    <div className="flex flex-col items-center gap-16 w-full max-w-6xl mx-auto px-4">
+    <div className="flex flex-col items-center gap-8 w-full max-w-6xl mx-auto px-4">
       <motion.div
         initial={false}
         animate={{ opacity: 1, y: 0 }}
         className="flex flex-col items-center gap-4"
       >
-        <h3 className="text-4xl md:text-6xl font-black italic tracking-tighter uppercase text-white leading-none">
+        <h3 className="text-4xl md:text-5xl font-black italic tracking-tighter uppercase text-white leading-none">
           COMO?
         </h3>
         <div className="w-12 h-px bg-sjc-accent/40" />
       </motion.div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full items-start">
         {axes.map((axis, index) => (
           <motion.div
             key={axis.id}
@@ -306,18 +372,19 @@ export const StrategicAxes = ({ onSelect, selectedAxisId, onSelectAxis }: Strate
               onSelectAxis(axis.id);
               onSelect?.(axis.id);
             }}
-            className={`group cursor-pointer relative ${selectedAxisId === axis.id ? 'z-50' : 'z-10'}`}
+            className={`group cursor-pointer relative flex flex-col items-center ${selectedAxisId === axis.id ? 'z-50' : 'z-10'}`}
           >
+            <div className="relative w-full">
             {/* Connection Line */}
             {index < axes.length - 1 && (
               <div className="hidden md:block absolute top-1/2 -right-3 w-6 h-[1px] bg-white/10 z-0" />
             )}
 
-            <div className={`glass-card p-8 md:p-10 flex flex-col items-center text-center gap-6 transition-all duration-500 overflow-hidden ${selectedAxisId === axis.id ? 'border-sjc-accent ring-1 ring-sjc-accent/20' : 'hover:border-sjc-accent/40'}`}>
+            <div className={`glass-card relative h-64 w-full p-6 flex flex-col items-center justify-between text-center transition-all duration-500 overflow-hidden ${selectedAxisId === axis.id ? 'border-sjc-accent ring-1 ring-sjc-accent/20' : 'hover:border-sjc-accent/40'}`}>
               {/* Box Background Glow */}
               <div className="absolute inset-0 bg-gradient-to-b from-sjc-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
               
-              <div className="relative z-10 space-y-2">
+              <div className="relative z-10 flex h-16 flex-col items-center justify-center space-y-2">
                 <motion.span 
                   layoutId={`axis-badge-${axis.id}`}
                   className="text-[10px] font-mono text-sjc-accent uppercase tracking-[0.4em] block opacity-80 group-hover:opacity-100 transition-all font-bold"
@@ -332,23 +399,355 @@ export const StrategicAxes = ({ onSelect, selectedAxisId, onSelectAxis }: Strate
                 </motion.h4>
               </div>
 
-              <div className="relative z-10 p-4 rounded-full bg-white/[0.02] border border-white/5 text-gray-400 group-hover:text-sjc-accent group-hover:border-sjc-accent/20 transition-all">
+              <div className="relative z-10 p-3 rounded-full bg-white/[0.02] border border-white/5 text-gray-400 group-hover:text-sjc-accent group-hover:border-sjc-accent/20 transition-all">
                 {axis.icon}
               </div>
 
-              <p className="relative z-10 text-[9px] font-mono text-gray-500 uppercase tracking-widest mt-2 group-hover:text-gray-300">
+              <p className="relative z-10 min-h-10 px-1 text-xs leading-snug text-gray-400 group-hover:text-gray-200">
                 {axis.desc}
               </p>
 
               {/* Status Indicator */}
-              <div className="relative z-10 flex items-center gap-2 pt-4">
+              <div className="relative z-10 flex items-center gap-2 pt-1">
                 <div className="w-1 h-1 bg-sjc-accent rounded-full animate-pulse" />
                 <span className="text-[7px] font-black uppercase text-sjc-accent/60 tracking-[0.4em]">Config_Ready</span>
               </div>
             </div>
+            </div>
+
+            {axis.id === 'escuta' && (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={escutaOpen}
+                  aria-controls="escuta-itens"
+                  aria-label={escutaOpen ? 'Fechar Sensores, Sistemas e Pessoas' : 'Abrir Sensores, Sistemas e Pessoas'}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEscutaOpen((open) => !open);
+                    setOpenEscutaItem(null);
+                  }}
+                  className={`relative z-20 mt-3 flex h-9 w-9 items-center justify-center rounded-full border transition-all ${
+                    escutaOpen
+                      ? 'border-sjc-accent bg-white/10 text-white'
+                      : 'border-white/15 bg-white/[0.03] text-gray-300 hover:border-white/40 hover:text-white'
+                  }`}
+                >
+                  <ChevronDown
+                    size={18}
+                    className={`transition-transform duration-300 ${escutaOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {escutaOpen && (
+                    <motion.div
+                      id="escuta-itens"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-full overflow-hidden"
+                    >
+                      <div className="flex flex-col gap-2.5 w-full pt-3">
+                        {escutaItens.map((item, itemIndex) => {
+                          const Icon = item.icon;
+                          const aberto = openEscutaItem === item.id;
+                          return (
+                            <motion.button
+                              key={item.id}
+                              type="button"
+                              aria-expanded={aberto}
+                              initial={{ opacity: 0, y: 18 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: itemIndex * 0.08, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                              onClick={() => setOpenEscutaItem(aberto ? null : item.id)}
+                              className={`glass-card h-14 w-full px-4 flex items-center justify-center gap-2.5 transition-all ${aberto ? 'border-white/30 ring-1 ring-white/10' : 'hover:border-white/20'}`}
+                            >
+                              <Icon size={16} className="shrink-0 text-white" />
+                              <span className="text-sm font-black uppercase tracking-tighter text-white">
+                                {item.label}
+                              </span>
+                            </motion.button>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </>
+            )}
+
+            {axis.id === 'entende' && (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={entendeOpen}
+                  aria-controls="entende-passos"
+                  aria-label={entendeOpen ? 'Fechar Integração, Indicadores e Níveis' : 'Abrir Integração, Indicadores e Níveis'}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEntendeOpen((open) => !open);
+                  }}
+                  className={`relative z-20 mt-3 flex h-9 w-9 items-center justify-center rounded-full border transition-all ${
+                    entendeOpen
+                      ? 'border-sjc-accent bg-white/10 text-white'
+                      : 'border-white/15 bg-white/[0.03] text-gray-300 hover:border-white/40 hover:text-white'
+                  }`}
+                >
+                  <ChevronDown
+                    size={18}
+                    className={`transition-transform duration-300 ${entendeOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {entendeOpen && (
+                    <motion.div
+                      id="entende-passos"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-full overflow-hidden"
+                    >
+                      <ol className="flex w-full flex-col gap-2.5 pt-3">
+                        {entendePassos.map((passo, index) => {
+                          const ehNiveis = passo === 'Níveis';
+                          return (
+                          <li key={passo} className="relative w-full">
+                            <motion.div
+                              role={ehNiveis ? 'button' : undefined}
+                              tabIndex={ehNiveis ? 0 : undefined}
+                              title={ehNiveis ? 'Ver metodologia' : undefined}
+                              initial={{ opacity: 0, y: 12 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: index * 0.08, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                              onClick={ehNiveis ? () => setMetodologiaAberta(true) : undefined}
+                              onKeyDown={ehNiveis ? (event) => {
+                                if (event.key === 'Enter' || event.key === ' ') {
+                                  event.preventDefault();
+                                  setMetodologiaAberta(true);
+                                }
+                              } : undefined}
+                              className={`glass-card flex h-14 w-full items-center justify-center gap-2 px-4 ${ehNiveis ? 'cursor-pointer hover:border-white/30' : ''}`}
+                            >
+                              <span className="text-xs font-mono text-gray-400">
+                                {index + 1}
+                              </span>
+                              <span className="text-sm font-black uppercase tracking-tighter text-white">
+                                {passo}
+                              </span>
+                            </motion.div>
+                            {index < entendePassos.length - 1 && (
+                              <ChevronDown size={14} aria-hidden="true" className="absolute left-1/2 top-full z-10 -translate-x-1/2 -translate-y-1/2 text-white/45" />
+                            )}
+                          </li>
+                          );
+                        })}
+                      </ol>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </>
+            )}
+
+            {axis.id === 'executa' && (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={executaOpen}
+                  aria-controls="executa-itens"
+                  aria-label={executaOpen ? 'Fechar Alerta, Protocolo de ação e Transparência e comunicação' : 'Abrir Alerta, Protocolo de ação e Transparência e comunicação'}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setExecutaOpen((open) => !open);
+                  }}
+                  className={`relative z-20 mt-3 flex h-9 w-9 items-center justify-center rounded-full border transition-all ${
+                    executaOpen
+                      ? 'border-sjc-accent bg-white/10 text-white'
+                      : 'border-white/15 bg-white/[0.03] text-gray-300 hover:border-white/40 hover:text-white'
+                  }`}
+                >
+                  <ChevronDown
+                    size={18}
+                    className={`transition-transform duration-300 ${executaOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {executaOpen && (
+                    <motion.div
+                      id="executa-itens"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                      onClick={(e) => e.stopPropagation()}
+                      className="w-full overflow-hidden"
+                    >
+                      <div className="flex w-full flex-col gap-2.5 pt-3">
+                        {executaItens.map((item, index) => (
+                          <motion.button
+                            key={item}
+                            type="button"
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: index * 0.08, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+                            onClick={() => setVideoAberto(true)}
+                            className="glass-card flex h-14 w-full cursor-pointer items-center justify-center px-4 hover:border-white/30"
+                          >
+                            <span className="text-center text-sm font-black uppercase leading-tight tracking-tighter text-white">
+                              {item}
+                            </span>
+                          </motion.button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </>
+            )}
           </motion.div>
         ))}
       </div>
+
+      <AnimatePresence>
+        {escutaSelecionado && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[120] flex items-center justify-center p-6 bg-black/75 backdrop-blur-md"
+            onClick={() => setOpenEscutaItem(null)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="escuta-dado-titulo"
+              initial={{ opacity: 0, y: 28, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-xl rounded-[2rem] border border-white/10 bg-[#070b12] px-8 py-10 shadow-[0_40px_120px_-30px_rgba(0,0,0,0.85)]"
+            >
+              <button
+                type="button"
+                aria-label="Fechar"
+                onClick={() => setOpenEscutaItem(null)}
+                className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-gray-300 hover:text-white hover:border-white/30"
+              >
+                <X size={16} />
+              </button>
+
+              <div className="flex flex-col items-center gap-3">
+                <div className="p-4 rounded-full bg-white/[0.04] border border-white/10 text-white">
+                  {IconeEscuta && <IconeEscuta size={22} />}
+                </div>
+                <h3 id="escuta-dado-titulo" className="text-3xl font-black uppercase tracking-tighter text-white">
+                  {escutaSelecionado.label}
+                </h3>
+              </div>
+
+              <ul className={`mt-10 w-full ${escutaSelecionado.stats.length > 1 ? 'grid grid-cols-2 gap-x-8 gap-y-10' : 'flex flex-col items-center'}`}>
+                {escutaSelecionado.stats.map((stat) => (
+                  <li key={stat.label} className="flex flex-col items-center text-center">
+                    <span className={`font-black tracking-tighter text-white leading-none tabular-nums ${stat.value.length > 4 ? 'text-4xl md:text-5xl' : 'text-5xl md:text-6xl'}`}>
+                      {stat.value}
+                    </span>
+                    <span className="mt-3 text-xs font-medium uppercase tracking-[0.18em] text-gray-300">
+                      {stat.label}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {metodologiaAberta && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 md:p-8 bg-black/80 backdrop-blur-md"
+            onClick={() => setMetodologiaAberta(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Metodologia dos níveis"
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-5xl overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#161616] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]"
+            >
+              <button
+                type="button"
+                aria-label="Fechar"
+                onClick={() => setMetodologiaAberta(false)}
+                className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white backdrop-blur-md hover:bg-black/70"
+              >
+                <X size={16} />
+              </button>
+              <img
+                src={metodologiaNiveisUrl}
+                alt="Metodologia dos níveis cascateados da cidade, com zeladoria, segurança, saúde e mobilidade"
+                className="block w-full h-auto max-h-[82vh] object-contain"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {videoAberto && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 md:p-8 bg-black/80 backdrop-blur-md"
+            onClick={() => setVideoAberto(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Vídeo"
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-5xl overflow-hidden rounded-[1.75rem] border border-white/10 bg-black shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]"
+            >
+              <button
+                type="button"
+                aria-label="Fechar"
+                onClick={() => setVideoAberto(false)}
+                className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md hover:bg-black/75"
+              >
+                <X size={16} />
+              </button>
+              <div className="aspect-video w-full">
+                <iframe
+                  src="https://www.youtube.com/embed/YMt4phgq4c4?autoplay=1"
+                  title="Vídeo de Cidade que executa"
+                  className="h-full w-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {selectedAxisId && selectedAxis && (

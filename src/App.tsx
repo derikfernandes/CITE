@@ -79,7 +79,7 @@ export default function App() {
         SJC
       </motion.div>
 
-      <main className="min-h-screen flex flex-col justify-center items-center px-6 md:px-12 max-w-[1440px] mx-auto relative z-10 w-full text-center py-20">
+      <main className="min-h-screen flex flex-col justify-center items-center px-6 md:px-12 max-w-[1440px] mx-auto relative z-10 w-full text-center py-6">
         <Presentation 
           step={step} 
           nextStep={nextStep} 

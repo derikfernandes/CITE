@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, Brain, Activity, ChevronDown, Radio, Cpu, Users, X } from 'lucide-react';
+import { Zap, Brain, Activity, ChevronDown, Radio, Cpu, Users, X, Map } from 'lucide-react';
 import { AxisDetail } from './AxisDetail';
 
 interface StrategicAxesProps {
@@ -12,6 +12,7 @@ interface StrategicAxesProps {
 const entendePassos = ['Integração', 'Indicadores', 'Níveis'];
 const executaItens = ['Alerta', 'Protocolo de ação', 'Transparência e comunicação'];
 const metodologiaNiveisUrl = 'https://i.ibb.co/sJRnWdsh/8ee0195e-9a69-451f-975c-baf02f09fa3e.png';
+const mapaCiteUrl = 'https://i.ibb.co/C5Kzyn92/Mapa-CITE.png';
 
 const escutaItens = [
   {
@@ -49,6 +50,7 @@ export const StrategicAxes = ({ onSelect, selectedAxisId, onSelectAxis }: Strate
   const [executaOpen, setExecutaOpen] = useState(false);
   const [metodologiaAberta, setMetodologiaAberta] = useState(false);
   const [videoAberto, setVideoAberto] = useState(false);
+  const [mapaAberto, setMapaAberto] = useState(false);
   const [openEscutaItem, setOpenEscutaItem] = useState<string | null>(null);
   const escutaSelecionado = escutaItens.find((item) => item.id === openEscutaItem);
   const IconeEscuta = escutaSelecionado?.icon;
@@ -412,6 +414,21 @@ export const StrategicAxes = ({ onSelect, selectedAxisId, onSelectAxis }: Strate
                 <div className="w-1 h-1 bg-sjc-accent rounded-full animate-pulse" />
                 <span className="text-[7px] font-black uppercase text-sjc-accent/60 tracking-[0.4em]">Config_Ready</span>
               </div>
+
+              {axis.id === 'executa' && (
+                <button
+                  type="button"
+                  aria-label="Abrir mapa do CITE"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMapaAberto(true);
+                  }}
+                  className="absolute top-3 right-3 z-20 flex items-center gap-1 rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white hover:border-white/40 hover:bg-black/55"
+                >
+                  <Map size={12} />
+                  Mapa
+                </button>
+              )}
             </div>
             </div>
 
@@ -725,23 +742,82 @@ export const StrategicAxes = ({ onSelect, selectedAxisId, onSelectAxis }: Strate
               exit={{ opacity: 0, y: 16, scale: 0.98 }}
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-5xl overflow-hidden rounded-[1.75rem] border border-white/10 bg-black shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]"
+              className="relative w-full max-w-7xl overflow-hidden rounded-[1.75rem] border border-white/10 bg-black shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]"
             >
-              <button
-                type="button"
-                aria-label="Fechar"
-                onClick={() => setVideoAberto(false)}
-                className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md hover:bg-black/75"
-              >
-                <X size={16} />
-              </button>
-              <div className="aspect-video w-full">
-                <iframe
-                  src="https://www.youtube.com/embed/YMt4phgq4c4?autoplay=1"
-                  title="Vídeo de Cidade que executa"
-                  className="h-full w-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
+              <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-white">Cidade que executa</p>
+                <button
+                  type="button"
+                  aria-label="Fechar"
+                  onClick={() => setVideoAberto(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white hover:bg-white/10"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="flex max-h-[82vh] flex-col lg:flex-row">
+                <div className="aspect-video w-full bg-black lg:min-w-0 lg:flex-[1.35]">
+                  <iframe
+                    src="https://www.youtube.com/embed/KYx9adRCfiQ?autoplay=1"
+                    title="Vídeo de Cidade que executa"
+                    className="h-full w-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowFullScreen
+                  />
+                </div>
+                <div className="flex w-full flex-col bg-[#f7f8fa] p-4 lg:w-[42%] lg:max-w-[520px] lg:shrink-0">
+                  <span className="mb-3 text-[10px] font-black uppercase tracking-[0.18em] text-gray-500">Mapa do CITE</span>
+                  <img
+                    src={mapaCiteUrl}
+                    alt="Mapa do CITE, com entrada, showcase, briefing center, centro de operações e videowall"
+                    className="mx-auto max-h-[36vh] w-full object-contain lg:max-h-[62vh]"
+                  />
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {mapaAberto && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 md:p-8 bg-black/80 backdrop-blur-md"
+            onClick={() => setMapaAberto(false)}
+          >
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mapa do CITE"
+              initial={{ opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0b0f16] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]"
+            >
+              <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+                <div className="flex items-center gap-2 text-white">
+                  <Map size={16} />
+                  <h3 className="text-sm font-black uppercase tracking-[0.18em]">Mapa do CITE</h3>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Fechar"
+                  onClick={() => setMapaAberto(false)}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white hover:bg-white/10"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+              <div className="bg-[#f7f8fa] p-4 md:p-6">
+                <img
+                  src={mapaCiteUrl}
+                  alt="Mapa do CITE, com entrada, showcase, briefing center, centro de operações e videowall"
+                  className="mx-auto block max-h-[72vh] w-full object-contain"
                 />
               </div>
             </motion.div>
